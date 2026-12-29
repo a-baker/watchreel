@@ -128,10 +128,6 @@
         border-color: var(--color-brand);
     }
 
-    .search__field::-webkit-search-cancel-button {
-        filter: invert(1) grayscale(1);
-    }
-
     .search__list {
         position: absolute;
         top: calc(100% + 0.6rem);

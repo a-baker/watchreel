@@ -88,7 +88,7 @@
                     <option value="reel">From my reel</option>
                 </select>
             </div>
-            <div v-if="servicesOpen" id="services" class="services">
+            <div v-if="servicesOpen" id="services" class="services-panel">
                 <ServicePicker />
                 <button type="button" class="button" @click="servicesOpen = false">Done</button>
             </div>
@@ -153,13 +153,13 @@
         font-weight: 600;
     }
 
-    .services {
+    .services-panel {
         padding: 1.6rem;
         border-radius: 6px;
         background-color: var(--color-dark-grey);
     }
 
-    .services > .button {
+    .services-panel > .button {
         margin-top: 1.6rem;
     }
 

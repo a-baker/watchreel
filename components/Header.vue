@@ -7,9 +7,9 @@
         <div class="header__bar">
             <nav class="header__nav" aria-label="Main">
                 <NuxtLink class="header__name" to="/"><ReelMark />watchreel</NuxtLink>
-                <NuxtLink class="header__link" to="/tonight">Tonight</NuxtLink>
+                <NuxtLink class="header__link" to="/tonight"><span class="header__text">Tonight</span></NuxtLink>
                 <NuxtLink class="header__link" to="/reel">
-                    My Reel
+                    <span class="header__text">My Reel</span>
                     <ClientOnly>
                         <span v-if="moviesStore.reel.length" class="header__count">{{ moviesStore.reel.length }}</span>
                     </ClientOnly>
@@ -77,7 +77,7 @@
         color: var(--color-brand);
     }
 
-    .header__link.router-link-active {
+    .router-link-active .header__text {
         text-decoration: underline;
         text-decoration-thickness: 3px;
         text-underline-offset: 0.6rem;

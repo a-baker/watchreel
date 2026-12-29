@@ -10,6 +10,10 @@
         ? providers.value
         : providers.value.filter(({ provider_id }, index) => index < 16 || viewerStore.services.includes(provider_id)));
 
+    // Shops only rent and sell, so they never have anything to stream:
+    // Google Play, Amazon Video, YouTube and anything named "... Store"
+    const isShop = ({ provider_id, provider_name }: any) => [3, 10, 192].includes(provider_id) || / Store$/.test(provider_name);
+
     const load = async () => {
         const region = viewerStore.region;
         failed.value = false;
@@ -22,7 +26,7 @@
             if (region !== viewerStore.region) return;
             regions.value = regionList.results;
             const order = (provider: any) => provider.display_priorities?.[region] ?? provider.display_priority ?? 999;
-            providers.value = [...providerList.results].sort((a, b) => order(a) - order(b));
+            providers.value = providerList.results.filter((provider: any) => !isShop(provider)).sort((a, b) => order(a) - order(b));
         }
         catch {
             if (region === viewerStore.region) failed.value = true;
