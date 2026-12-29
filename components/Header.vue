@@ -7,7 +7,6 @@
         <div class="header__bar">
             <nav class="header__nav" aria-label="Main">
                 <NuxtLink class="header__name" to="/"><ReelMark />watchreel</NuxtLink>
-                <NuxtLink class="header__link" to="/tonight"><span class="header__text">Tonight</span></NuxtLink>
                 <NuxtLink class="header__link" to="/reel">
                     <span class="header__text">My Reel</span>
                     <ClientOnly>

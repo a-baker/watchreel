@@ -64,6 +64,7 @@
                     </select>
                 </label>
                 <label v-if="viewerStore.services.length"><input v-model="onlyMine" type="checkbox"> On my services</label>
+                <NuxtLink v-else to="/services">Choose my services</NuxtLink>
                 <ShareButton v-if="tab === 'reel'" :path="'/list?ids=' + moviesStore.reel.slice(-60).join(',')" title="My reel" :label="ids.length > 60 ? 'Share my latest 60' : 'Share my reel'" @shared="track('share', { content_type: 'reel' })" />
             </template>
         </div>

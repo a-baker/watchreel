@@ -7,7 +7,7 @@ export default defineNuxtPlugin(() => {
     const w = window as any;
     let loaded = false;
 
-    // Shared links carry names and movie choices in the query, so only the path is sent
+    // Shared links carry movie choices in the query, so only the path is sent
     const pageLocation = () => window.location.origin + router.currentRoute.value.path;
 
     // gtag needs the arguments object itself, not an array

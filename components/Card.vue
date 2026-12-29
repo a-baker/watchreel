@@ -4,7 +4,6 @@
         feature?: boolean,
         // For cards that are on screen straight away
         eager?: boolean,
-        overview?: boolean,
         headingLevel?: string,
     }>();
 
@@ -32,9 +31,8 @@
                 </p>
             </div>
         </div>
-        <div v-if="overview || $slots.default" class="card__body">
-            <p v-if="overview && movie.overview" class="card__overview">{{ movie.overview }}</p>
-            <div v-if="$slots.default" class="card__extra"><slot /></div>
+        <div v-if="$slots.default" class="card__body">
+            <div class="card__extra"><slot /></div>
         </div>
     </article>
 </template>
@@ -139,16 +137,7 @@
         flex: 1;
         display: flex;
         flex-direction: column;
-        gap: 1.4rem;
         padding: 0 1.6rem 1.6rem;
-    }
-
-    .card__overview {
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 4;
-        overflow: hidden;
-        line-height: 1.45;
     }
 
     .card__extra {

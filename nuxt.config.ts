@@ -33,7 +33,6 @@ export default defineNuxtConfig({
     routeRules: {
         // These pages depend on what is saved in the visitor's browser
         '/reel': { ssr: false },
-        '/tonight': { ssr: false },
         '/services': { ssr: false },
         '/watchlist': { redirect: { to: '/reel', statusCode: 301 } },
     },

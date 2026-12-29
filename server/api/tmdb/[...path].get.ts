@@ -1,7 +1,6 @@
 // Forwards the TMDB requests this site makes, so the API token stays on the server.
 const ALLOWED_PATHS = [
     /^search\/movie$/,
-    /^discover\/movie$/,
     /^movie\/popular$/,
     /^movie\/\d+$/,
     /^person\/\d+$/,

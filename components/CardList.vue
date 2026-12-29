@@ -23,7 +23,7 @@
     <section class="card-list">
         <component :is="headingLevel" v-if="title" class="section-title">{{ title }}</component>
         <div class="card-list__grid">
-            <Card v-for="(movie, index) in movies" :key="movie.id" :movie="movie" :feature="feature && index === 0" :eager="index < eager" :heading-level="title ? 'h3' : 'h2'">
+            <Card v-for="(movie, index) in movies" :key="movie.id" :movie="movie" :feature="feature && index === 0" :eager="index < eager" :heading-level="title && headingLevel !== 'h1' ? 'h3' : 'h2'">
                 <template v-if="$slots.default" #default><slot :movie="movie" /></template>
             </Card>
         </div>

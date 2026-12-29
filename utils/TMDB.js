@@ -10,8 +10,6 @@ export const getPopular = type => get(`/${encodeURIComponent(type)}/popular`);
 
 export const getPerson = id => get(`/person/${id}`, { append_to_response: 'movie_credits' });
 
-export const discoverMovies = query => get('/discover/movie', query);
-
 export const getWatchProviders = region => get('/watch/providers/movie', { watch_region: region });
 
 export const getWatchRegions = () => get('/watch/providers/regions');

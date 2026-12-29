@@ -5,7 +5,7 @@
 <template>
     <div>
         <h1 class="page-title">My services</h1>
-        <p>We'll pick from these, and highlight them on every movie.</p>
+        <p>We'll highlight these on every movie, and you can filter your reel by them.</p>
         <ServicePicker />
     </div>
 </template>
