@@ -1,135 +1,144 @@
 <script setup lang="ts">
     const moviesStore = useMoviesStore();
-    const scrollTop = ref(0);
-    const sticky = ref(false);
-
-    const handleScroll = () => {
-        let newScrollTop = document.scrollingElement.scrollTop;
-        sticky.value = newScrollTop < scrollTop.value && newScrollTop > 0;
-        scrollTop.value = newScrollTop;
-    };
-
-    onMounted(() => {
-        scrollTop.value = document.scrollingElement.scrollTop;
-        window.addEventListener('scroll', handleScroll);
-    });
-
-    onUnmounted(() => {
-        window.removeEventListener('scroll', handleScroll);
-    });
 </script>
 
 <template>
-    <header :class="{ 'header': true, 'header--sticky': sticky }">
-        <div class="container">
-            <nav class="header__nav">
-                <NuxtLink class="transparent-link name" to="/">watchreel</NuxtLink>
-                <div class="header__nav__sub">
-                    <NuxtLink class="transparent-link" to="/tonight">Tonight</NuxtLink>
-                    <NuxtLink class="transparent-link" to="/reel">
-                        My Reel
-                        <ClientOnly>
-                            <span class="watchlist-count" v-if="moviesStore.reel.length < 99">{{ moviesStore.reel.length }}</span>
-                            <span class="watchlist-emoji" v-else>😎</span>
-                        </ClientOnly>
-                    </NuxtLink>
-                </div>
+    <header class="header">
+        <div class="header__bar">
+            <nav class="header__nav" aria-label="Main">
+                <NuxtLink class="header__name" to="/"><ReelMark />watchreel</NuxtLink>
+                <NuxtLink class="header__link" to="/tonight">Tonight</NuxtLink>
+                <NuxtLink class="header__link" to="/reel">
+                    My Reel
+                    <ClientOnly>
+                        <span v-if="moviesStore.reel.length" class="header__count">{{ moviesStore.reel.length }}</span>
+                    </ClientOnly>
+                </NuxtLink>
             </nav>
-            <Search />
         </div>
+        <div class="header__search"><Search /></div>
     </header>
 </template>
 
 <style scoped>
+    /* On phones the links stay put and the search box scrolls away */
     .header {
-        padding: 2.5rem 0;
-        backface-visibility: hidden;
+        display: contents;
     }
 
-    .header--sticky {
+    .header__bar {
         position: sticky;
         top: 0;
         z-index: 10;
-        background-color: rgba(9, 10, 11 , 0.8);
-        animation: dropIn 0.25s ease-out;
-    }
-
-    @keyframes dropIn {
-        from {
-            transform: translateY(-100%);
-            opacity: 0.5;
-        }
-    }
-
-    .container {
-        flex-wrap: wrap;
-    }
-
-    .header__nav,
-    .container {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-
-    .header__nav,
-    .search {
-        width: 100%;
+        padding: 0 1.6rem;
+        background-color: var(--color-black);
     }
 
     .header__nav {
-        margin-bottom: 1.5rem;
-    }
-
-    .header__nav__sub {
         display: flex;
-        gap: 2rem;
-        font-size: 1.8rem;
-        font-weight: 600;
+        align-items: center;
+        gap: 0.4rem;
+        height: 5.6rem;
     }
 
-    .name {
-        margin-right: 1.5rem;
-        font-size: 2.6rem;
+    .header__name {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        margin-right: auto;
+        color: var(--color-brand);
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 3rem;
+        line-height: 1;
+        text-decoration: none;
+    }
+
+    .header__name svg {
+        width: 2.6rem;
+        height: 2.6rem;
+    }
+
+    .header__link {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        height: 4.4rem;
+        padding: 0 0.8rem;
+        color: var(--color-white);
+        font-size: 1.7rem;
         font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .header__link:hover,
+    .header__link.router-link-active {
         color: var(--color-brand);
     }
 
-    .name:visited {
-        color: var(--color-brand);
+    .header__link.router-link-active {
+        text-decoration: underline;
+        text-decoration-thickness: 3px;
+        text-underline-offset: 0.6rem;
     }
 
-    .watchlist-count {
-        width: 2rem;
-        height: 2rem;
-        font-size: 1.4rem;
-        margin-left: 0.2rem;
-        display: inline-block;
-        vertical-align: 0.2rem;
-        text-align: center;
-        border-radius: 50%;
+    .header__count {
+        min-width: 2.2rem;
+        padding: 0 0.6rem;
+        border-radius: 1.1rem;
         background-color: var(--color-brand);
         color: var(--color-black);
+        font-size: 1.4rem;
+        line-height: 2.2rem;
+        text-align: center;
     }
 
-    .watchlist-emoji {
-        font-size: 2.2rem;
-        vertical-align: -0.3rem;
-        margin-top: 0.3rem;
-        display: inline-block;
+    .header__search {
+        position: relative;
+        z-index: 9;
+        padding: 0.4rem 1.6rem 1rem;
     }
 
-    @media all and (min-width: 37.5em) {
-        .header__nav {
-            margin: 0 1.5rem 0 0;
-            width: auto;
-            flex-grow: 1;
+    @media all and (min-width: 48em) {
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            display: grid;
+            grid-template-columns: 1fr minmax(24rem, 36rem);
+            align-items: center;
+            gap: 2.4rem;
+            max-width: 128.2rem;
+            margin: 0 auto;
+            padding: 0 1.6rem;
         }
 
-        .search {
-            width: auto;
-            flex-grow: 1;
-            max-width: 50rem;
+        /* carries the bar's colour to the edges of the window */
+        .header::before {
+            content: '';
+            position: absolute;
+            inset: 0 calc(50% - 50vw);
+            z-index: -1;
+            background-color: var(--color-black);
+        }
+
+        .header__bar {
+            position: static;
+            padding: 0;
+        }
+
+        .header__nav {
+            gap: 1.2rem;
+            height: 7.2rem;
+        }
+
+        .header__name {
+            margin-right: 1.6rem;
+        }
+
+        .header__search {
+            padding: 0;
         }
     }
 </style>

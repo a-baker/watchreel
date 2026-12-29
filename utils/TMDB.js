@@ -4,8 +4,6 @@ export const search = (type, searchTerm = '', options = {}) => {
     return get(`/search/${encodeURIComponent(type)}`, { query: searchTerm }, options);
 };
 
-export const getGenres = () => get('/genre/movie/list');
-
 export const getMovie = (id, append = []) => get(`/movie/${id}`, { append_to_response: append.join(',') });
 
 export const getPopular = type => get(`/${encodeURIComponent(type)}/popular`);
@@ -43,3 +41,9 @@ export const imageUrl = (type, size = 'original', path) => {
     if (size !== 'original') sizeName = sizes[type][sizePointer[size]];
     return `${BASE_IMAGE_URL}/${sizeName}${path}`;
 };
+
+// Lets the browser choose the smallest image that will look sharp
+export const imageSrcset = (type, path) => sizes[type]
+    .filter(size => size.startsWith('w'))
+    .map(size => `${BASE_IMAGE_URL}/${size}${path} ${size.slice(1)}w`)
+    .join(', ');

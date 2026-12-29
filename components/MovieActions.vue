@@ -10,16 +10,14 @@
 
 <template>
     <div class="actions">
-        <button v-if="showReel && !seen" type="button" class="chip" :aria-pressed="onReel" @click="moviesStore.toggleOnReel(movie.id)">
-            {{ onReel ? 'On my reel' : 'Add to my reel' }}
+        <button v-if="showReel && !seen" type="button" class="chip" @click="moviesStore.toggleOnReel(movie.id)">
+            {{ onReel ? 'Remove' : 'Add to my reel' }}
         </button>
         <button type="button" class="chip" :aria-pressed="!!seen" @click="seen ? viewerStore.unmarkSeen(movie.id) : viewerStore.markSeen(movie.id)">
-            {{ seen ? 'Seen it' : 'Mark as seen' }}
+            {{ seen ? '✓ Seen it' : 'Seen it' }}
         </button>
         <span v-if="seen" class="rating" role="group" :aria-label="'Your rating for ' + movie.title">
-            <button v-for="star in 5" :key="star" type="button" class="rating__star" :aria-label="`${star} out of 5`" :aria-pressed="(seen.rating || 0) === star" @click="viewerStore.rate(movie.id, star)">
-                {{ star <= (seen.rating || 0) ? '★' : '☆' }}
-            </button>
+            <button v-for="star in 5" :key="star" type="button" class="rating__star" :aria-label="`${star} out of 5`" :aria-pressed="(seen.rating || 0) === star" @click="viewerStore.rate(movie.id, star)">{{ star <= (seen.rating || 0) ? '★' : '☆' }}</button>
         </span>
     </div>
 </template>
@@ -32,12 +30,18 @@
         gap: 0.8rem;
     }
 
+    .rating {
+        display: flex;
+    }
+
     .rating__star {
-        padding: 0.4rem;
+        width: 3.4rem;
+        height: 4.4rem;
+        padding: 0;
         border: none;
         background: none;
         color: var(--color-brand);
-        font-size: 2.4rem;
+        font-size: 2.6rem;
         line-height: 1;
         cursor: pointer;
     }

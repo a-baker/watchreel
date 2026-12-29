@@ -8,7 +8,7 @@ export interface TonightFilters {
 export const MOODS = [
     { id: 'any', label: 'Surprise me', genres: [] },
     { id: 'funny', label: 'Something funny', genres: [35] },
-    { id: 'tense', label: 'On the edge of my seat', genres: [53, 80, 9648] },
+    { id: 'tense', label: 'Edge of my seat', genres: [53, 80, 9648] },
     { id: 'scary', label: 'Scare me', genres: [27] },
     { id: 'warm', label: 'Warm and cosy', genres: [10749, 10751] },
     { id: 'adventure', label: 'Big adventure', genres: [12, 28, 878, 14] },

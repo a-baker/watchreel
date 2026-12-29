@@ -1,148 +1,260 @@
 <script setup lang="ts">
+    const tonight = useTonightStore();
     const moviesStore = useMoviesStore();
     const viewerStore = useViewerStore();
+    const route = useRoute();
+    const router = useRouter();
     const track = useTrack();
 
     useHead({ title: 'Tonight' });
 
-    const mood = ref('any');
-    const maxRuntime = ref(0);
-    const source = ref<'all' | 'reel'>('all');
+    // The home page links here with a mood
+    if (MOODS.some(({ id }) => id === route.query.mood)) tonight.mood = String(route.query.mood);
+    if (!moviesStore.reel.length) tonight.source = 'all';
+    tonight.refreshIfChanged();
 
-    const pickIds = ref<number[]>([]);
-    const status = ref<'idle' | 'loading' | 'done' | 'failed'>('idle');
-    const alreadyShown = new Set<number>();
-    const results = ref<HTMLElement>();
+    // Picks follow the filters, with a short wait in case several change at once
+    let timer: ReturnType<typeof setTimeout>;
+    watch(() => tonight.filterKey, () => {
+        notice.value = null;
+        clearTimeout(timer);
+        timer = setTimeout(tonight.refresh, 250);
+        track('tonight_filter', { mood: tonight.mood, source: tonight.source });
+    });
+    // Keeps the mood in the address, so going back or reloading returns to it
+    watch(() => tonight.mood, mood => router.replace({ query: { mood } }));
+    onBeforeUnmount(() => clearTimeout(timer));
 
-    const picks = computed(() => pickIds.value.map(moviesStore.getMovie).filter(Boolean));
-    const filters = computed(() => ({
-        mood: mood.value,
-        maxRuntime: maxRuntime.value,
-        region: viewerStore.region,
-        services: viewerStore.services,
-    }));
-
-    // Old picks no longer match once a filter changes
-    watch([filters, source], () => {
-        alreadyShown.clear();
-        pickIds.value = [];
-        status.value = 'idle';
+    const servicesOpen = ref(false);
+    const servicesLabel = computed(() => {
+        const count = viewerStore.services.length;
+        return count ? `On my ${count === 1 ? 'service' : `${count} services`}` : 'Choose my services';
     });
 
-    const findCandidates = async () => {
-        if (source.value === 'reel') {
-            const failed = await moviesStore.fetchAllDetails(moviesStore.reel);
-            if (failed && failed === moviesStore.reel.length) throw new Error('No reel movies loaded');
-            return moviesStore.getReel.filter(movie => matchesFilters(movie, filters.value));
-        }
+    const notice = ref<{ text: string, undo?: () => void } | null>(null);
+    const NOTHING_ELSE = 'That\'s everything for these choices. Try another mood or length.';
 
-        const firstPage = await discoverMovies(discoverQuery(filters.value));
-        const page = 1 + Math.floor(Math.random() * Math.min(firstPage.total_pages, 5));
-        if (page <= 1) return firstPage.results;
-        const otherPage = await discoverMovies(discoverQuery(filters.value, page));
-        return [...firstPage.results, ...otherPage.results];
+    const swap = async (movie: any) => {
+        notice.value = null;
+        if (!await tonight.swap(movie.id)) notice.value = { text: NOTHING_ELSE };
+        track('tonight_swap');
     };
 
-    const pick = async () => {
-        const askedFor = filters.value;
-        status.value = 'loading';
-        try {
-            const candidates = await findCandidates();
-            const seen = new Set(viewerStore.seenIds);
-            let chosen = pickRandom(candidates, new Set([...seen, ...alreadyShown]));
-            if (!chosen.length && alreadyShown.size) {
-                // Everything has been shown, so start again
-                alreadyShown.clear();
-                chosen = pickRandom(candidates, seen);
-            }
+    const swapAll = async () => {
+        notice.value = null;
+        if (!await tonight.swapAll()) notice.value = { text: NOTHING_ELSE };
+        track('tonight_swap_all');
+    };
 
-            for (const movie of chosen) moviesStore.updateMovieData(movie.id, movie);
-            // Runtimes and services come with the details. Without them the picks still show.
-            await moviesStore.fetchAllDetails(chosen.map(({ id }) => id));
-            if (askedFor !== filters.value) return;
-
-            chosen.forEach(({ id }) => alreadyShown.add(id));
-            pickIds.value = chosen.map(({ id }) => id);
-            status.value = 'done';
-            track('tonight_pick', { mood: mood.value, source: source.value });
-            await nextTick();
-            results.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-        catch {
-            if (askedFor === filters.value) status.value = 'failed';
-        }
+    // Marks a pick as seen and replaces it, with a way back
+    const seen = async (movie: any) => {
+        const before = [...tonight.pickIds];
+        const wasOnReel = moviesStore.reel.includes(movie.id);
+        viewerStore.markSeen(movie.id);
+        if (!await tonight.swap(movie.id)) tonight.setPicks(before.filter(id => id !== movie.id));
+        notice.value = {
+            text: `${movie.title} marked as seen.`,
+            undo: () => {
+                viewerStore.unmarkSeen(movie.id);
+                if (wasOnReel) moviesStore.addToReel(movie.id);
+                tonight.setPicks(before);
+                notice.value = null;
+            },
+        };
     };
 
     const streamingOn = (movie: any) => {
         const { stream } = watchOptions(movie, viewerStore.region);
         const mine = stream.filter(({ provider_id }) => viewerStore.services.includes(provider_id));
-        return (mine.length ? mine : stream).slice(0, 3).map(({ provider_name }) => provider_name).join(', ');
+        return (mine.length ? mine : stream).slice(0, 2).map(({ provider_name }) => provider_name).join(', ');
     };
 </script>
 
 <template>
-    <div class="tonight">
-        <h1>Pick tonight's movie</h1>
+    <div>
+        <h1 class="page-title">Three for tonight</h1>
 
-        <ServicePicker />
-
-        <fieldset class="group">
-            <legend>In the mood for</legend>
-            <div class="chips">
-                <button v-for="option in MOODS" :key="option.id" type="button" class="chip" :aria-pressed="mood === option.id" @click="mood = option.id">{{ option.label }}</button>
+        <div class="filters">
+            <div class="moods" role="group" aria-label="Mood">
+                <button v-for="option in MOODS" :key="option.id" type="button" class="chip" :style="{ '--ink': inkFor(option.genres[0]) }" :aria-pressed="tonight.mood === option.id" @click="tonight.mood = option.id">{{ option.label }}</button>
             </div>
-        </fieldset>
-
-        <fieldset class="group">
-            <legend>How long have you got?</legend>
             <div class="chips">
-                <button v-for="option in RUNTIMES" :key="option.minutes" type="button" class="chip" :aria-pressed="maxRuntime === option.minutes" @click="maxRuntime = option.minutes">{{ option.label }}</button>
+                <button type="button" class="chip" :aria-expanded="servicesOpen" aria-controls="services" @click="servicesOpen = !servicesOpen">{{ servicesLabel }} <span aria-hidden="true">{{ servicesOpen ? '▴' : '▾' }}</span></button>
+                <select v-model="tonight.maxRuntime" class="field" aria-label="Length">
+                    <option v-for="option in RUNTIMES" :key="option.minutes" :value="option.minutes">{{ option.label }}</option>
+                </select>
+                <select v-if="moviesStore.reel.length" v-model="tonight.source" class="field" aria-label="Choose from">
+                    <option value="all">From everything</option>
+                    <option value="reel">From my reel</option>
+                </select>
             </div>
-        </fieldset>
-
-        <fieldset v-if="moviesStore.reel.length" class="group">
-            <legend>Choose from</legend>
-            <div class="chips">
-                <button type="button" class="chip" :aria-pressed="source === 'all'" @click="source = 'all'">Everything</button>
-                <button type="button" class="chip" :aria-pressed="source === 'reel'" @click="source = 'reel'">My reel</button>
+            <div v-if="servicesOpen" id="services" class="services">
+                <ServicePicker />
+                <button type="button" class="button" @click="servicesOpen = false">Done</button>
             </div>
-        </fieldset>
-
-        <button type="button" class="button button--main" :disabled="status === 'loading'" @click="pick">
-            {{ status === 'loading' ? 'Finding movies…' : pickIds.length ? 'Show me others' : 'Find me three movies' }}
-        </button>
-
-        <div ref="results" class="results" aria-live="polite">
-            <ErrorMessage v-if="status === 'failed'" @retry="pick" />
-            <p v-else-if="status === 'done' && !picks.length" class="notice">Nothing matches all of that. Try another mood, a longer runtime or more services.</p>
-            <template v-else-if="picks.length">
-                <CardList :movies="picks" title="Tonight's picks" v-slot="{ movie }">
-                    <p class="facts">{{ [formatRuntime(movie.runtime), streamingOn(movie)].filter(Boolean).join(' · ') }}</p>
-                    <MovieActions :movie="movie" show-reel />
-                </CardList>
-                <NuxtLink v-if="picks.length > 1" class="button" :to="{ path: '/vote', query: voteQuery(pickIds, []) }" @click="track('vote_start')">Vote on these together</NuxtLink>
-            </template>
         </div>
+
+        <ErrorMessage v-if="tonight.status === 'failed'" @retry="tonight.refresh" />
+        <div v-else-if="tonight.status === 'ready' && !tonight.picks.length" class="notice">
+            <p>Nothing matches all of that. Try another mood, a longer movie or more services.</p>
+        </div>
+        <template v-else>
+            <p class="visually-hidden" role="status">{{ tonight.status === 'loading' ? 'Finding movies' : `Tonight's picks: ${tonight.picks.map(({ title }) => title).join(', ')}` }}</p>
+            <div class="picks" :aria-busy="tonight.status === 'loading'">
+                <template v-if="tonight.picks.length">
+                    <Card v-for="movie in tonight.picks" :key="movie.id" class="pick" :movie="movie" overview eager heading-level="h2">
+                        <p class="pick__services">{{ movie.detailsFetched ? streamingOn(movie) || 'Not streaming, see where to rent' : '&nbsp;' }}</p>
+                        <div class="pick__actions">
+                            <button type="button" class="chip" :aria-label="'Swap ' + movie.title" @click="swap(movie)">Swap</button>
+                            <button type="button" class="chip" :aria-label="'Seen it: ' + movie.title" @click="seen(movie)">Seen it</button>
+                            <button type="button" class="chip" :aria-pressed="moviesStore.reel.includes(movie.id)" :aria-label="'Save to my reel: ' + movie.title" @click="moviesStore.toggleOnReel(movie.id)">{{ moviesStore.reel.includes(movie.id) ? 'Saved' : 'Save' }}</button>
+                        </div>
+                    </Card>
+                </template>
+                <template v-else>
+                    <div v-for="n in 3" :key="n" class="blank" />
+                </template>
+            </div>
+
+            <div class="decide">
+                <p v-if="notice" class="decide__notice" role="status">
+                    {{ notice.text }}
+                    <button v-if="notice.undo" type="button" class="decide__undo" @click="notice.undo">Undo</button>
+                </p>
+                <button type="button" class="chip" :disabled="!tonight.picks.length" @click="swapAll">Swap all</button>
+                <NuxtLink v-if="tonight.picks.length > 1" class="button" :to="{ path: '/vote', query: voteQuery(tonight.pickIds, []) }" @click="track('vote_start')">Decide together</NuxtLink>
+            </div>
+        </template>
     </div>
 </template>
 
 <style scoped>
-    h1 {
-        margin: 3rem 0 2.4rem;
-        font-size: 4rem;
-        line-height: 1.1;
+    .filters {
+        display: grid;
+        gap: 1.2rem;
+        margin-bottom: 2.4rem;
     }
 
-    .button--main {
-        padding: 1.4rem 2.4rem;
-        font-size: 2rem;
+    /* one swipeable row on phones, so the picks stay near the top */
+    .moods {
+        display: flex;
+        gap: 0.8rem;
+        margin: 0 -1.6rem;
+        padding: 3px 1.6rem;
+        overflow-x: auto;
+        scrollbar-width: none;
     }
 
-    .results {
-        scroll-margin-top: 2rem;
+    .moods .chip {
+        flex: none;
     }
 
-    .facts {
-        margin-bottom: 1rem;
+    .field {
+        font-weight: 600;
+    }
+
+    .services {
+        padding: 1.6rem;
+        border-radius: 6px;
+        background-color: var(--color-dark-grey);
+    }
+
+    .services > .button {
+        margin-top: 1.6rem;
+    }
+
+    .picks {
+        display: grid;
+        gap: 2rem 1.6rem;
+        transition: opacity 0.15s;
+    }
+
+    .picks[aria-busy='true'] {
+        opacity: 0.45;
+    }
+
+    .blank {
+        min-height: 38rem;
+        border-radius: 6px;
+        background-color: var(--color-dark-grey);
+    }
+
+    .pick {
+        animation: deal 0.25s ease-out;
+    }
+
+    @keyframes deal {
+        from {
+            transform: translateY(1.2rem);
+            opacity: 0;
+        }
+    }
+
+    .pick__services {
+        margin-bottom: 1.2rem;
+        font-weight: 600;
+    }
+
+    .pick__actions {
+        display: flex;
+        gap: 0.8rem;
+    }
+
+    .pick__actions .chip {
+        flex: 1;
+        padding: 0.6rem 0.8rem;
+        background-color: var(--color-dark-grey);
+    }
+
+    .pick__actions .chip[aria-pressed='true'] {
+        background-color: var(--ink);
+    }
+
+    /* stays in reach while scrolling the picks */
+    .decide {
+        position: sticky;
+        bottom: 0;
+        z-index: 5;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        margin: 1.2rem -1.6rem 0;
+        padding: 1.2rem 1.6rem calc(1.2rem + env(safe-area-inset-bottom));
+        background-color: var(--color-black);
+    }
+
+    .decide .button {
+        flex: 1;
+    }
+
+    .decide__notice {
+        flex-basis: 100%;
+    }
+
+    .decide__undo {
+        min-height: 3.2rem;
+        padding: 0 0.6rem;
+        border: none;
+        background: none;
+        color: var(--color-brand);
+        font-weight: 600;
+        text-decoration: underline;
+        cursor: pointer;
+    }
+
+    @media all and (min-width: 48em) {
+        .moods {
+            flex-wrap: wrap;
+        }
+
+        .decide .button {
+            flex: none;
+        }
+    }
+
+    @media all and (min-width: 60em) {
+        .picks {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
     }
 </style>

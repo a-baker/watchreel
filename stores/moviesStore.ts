@@ -1,6 +1,6 @@
 import { defineStore, skipHydrate } from 'pinia';
 import { useLocalStorage } from '@vueuse/core';
-import { getGenres as apiGetGenres, getMovie as apiGetMovie, getPopular as apiGetPopular } from '~/utils/TMDB';
+import { getMovie as apiGetMovie, getPopular as apiGetPopular } from '~/utils/TMDB';
 
 type ID = string | number;
 
@@ -10,29 +10,17 @@ function getById(arr: any[], id: ID) {
 
 export const useMoviesStore = defineStore('movies', () => {
     // State
-    const genres = ref<any[]>([]);
     const movies = ref<any[]>([]);
     const reel = useLocalStorage<number[]>('reel', []);
     const popularIds = ref<number[]>([]);
     const popularFailed = ref(false);
 
     // Getters
-    const getGenre = computed(() => ((id: ID) => getById(genres.value, id)));
     const getMovie = computed(() => ((id: ID) => getById(movies.value, id)));
     const getPopularMovies = computed(() => popularIds.value.map(getMovie.value).filter(Boolean));
     const getReel = computed(() => reel.value.map(getMovie.value).filter(Boolean));
 
     // Actions
-    const fetchGenres = async () => {
-        try {
-            const response = await apiGetGenres();
-            genres.value = response.genres;
-        }
-        catch {
-            // Cards show without genre tags
-        }
-    };
-
     const updateMovieData = (id: ID, data: object) => {
         const movie = getById(movies.value, id);
         if (movie) {
@@ -116,8 +104,8 @@ export const useMoviesStore = defineStore('movies', () => {
     };
 
     return { 
-        genres, movies, reel: skipHydrate(reel), popularIds, popularFailed,
-        getGenre, getMovie, getPopularMovies, getReel,
-        fetchGenres, updateMovieData, fetchMovieDetails, fetchAllDetails, fetchPopularMovies, addToReel, removeFromReel, toggleOnReel,
+        movies, reel: skipHydrate(reel), popularIds, popularFailed,
+        getMovie, getPopularMovies, getReel,
+        updateMovieData, fetchMovieDetails, fetchAllDetails, fetchPopularMovies, addToReel, removeFromReel, toggleOnReel,
     };
 });

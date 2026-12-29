@@ -1,21 +1,16 @@
 <script setup lang="ts">
-    defineProps({
-        cast: Array,
-        headingLevel: {
-            type: String,
-            default: 'h2',
-        },
-    });
+    defineProps<{ cast: any[] }>();
 </script>
 
 <template>
     <section>
-        <component :is="headingLevel" class="cast-list__title">Top billed cast</component>
-        <ul>
-            <li v-for="person in cast.slice(0, 10)" :key="person.cast_id">
-                <img :src="imageUrl('profile', 'm', person.profile_path)" :alt="'Photo of ' + person.name">
-                <NuxtLink class="actor transparent-link" :to="'/person/' + person.id">{{ person.name }}</NuxtLink>
-                <span class="character">{{ person.character }}</span>
+        <h2 class="section-title">Cast</h2>
+        <ul class="cast">
+            <li v-for="person in cast" :key="person.cast_id" class="cast__person">
+                <img v-if="person.profile_path" :src="imageUrl('profile', 'm', person.profile_path)" alt="" width="185" height="278" loading="lazy" decoding="async">
+                <span v-else class="cast__blank" aria-hidden="true">{{ person.name[0] }}</span>
+                <NuxtLink class="cast__name" :to="'/person/' + person.id">{{ person.name }}</NuxtLink>
+                <span class="cast__character">{{ person.character }}</span>
             </li>
         </ul>
     </section>
@@ -23,59 +18,67 @@
 
 <style scoped>
     section {
-        padding: 3rem 0 0;
+        padding-top: 3rem;
     }
 
-    .cast-list__title {
-        font-size: 3rem;
-        margin: 1rem 0;
-    }
-
-    ul {
-        list-style: none;
-        display: flex;
-        gap: 0 1rem;
+    .cast {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: 12rem;
+        gap: 1.6rem;
+        padding: 4px 4px 1.2rem;
+        margin: 0 -4px;
         overflow-x: auto;
-        padding-bottom: 1rem;
+        scroll-snap-type: x proximity;
+        scrollbar-width: thin;
+        scrollbar-color: #4a4f55 transparent;
     }
 
-    ul::-webkit-scrollbar {
-        height: 0.8rem;
-    }
-
-    ul::-webkit-scrollbar-thumb {
-        background-color: transparent;
-        border-radius: 1rem;
-    }
-
-    ul:hover::-webkit-scrollbar-thumb {
-        background-color: rgba(234, 234, 234, 60%);
-    }
-
-    li {
-        margin: 0;
-        flex: 1 0 0;
+    .cast__person {
+        position: relative;
         display: flex;
         flex-direction: column;
-        text-align: center;
-        align-items: center;
+        scroll-snap-align: start;
+        line-height: 1.25;
     }
 
-    img {
-        width: 10rem;
-        height: 13rem;
-        margin-bottom: 0.6rem;
-        border-radius: 1rem;
+    img,
+    .cast__blank {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 4 / 5;
+        margin-bottom: 0.8rem;
+        border-radius: 6px;
         object-fit: cover;
-        object-position: top;
-        border: 2px solid var(--color-brand);
+        background-color: var(--color-dark-grey);
     }
 
-    .actor {
-        font-weight: bold;
+    .cast__blank {
+        display: grid;
+        place-items: center;
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 6rem;
+        color: var(--color-muted);
     }
 
-    .character {
-        color: var(--color-light-grey);
+    .cast__name {
+        color: var(--color-white);
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .cast__name::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+    }
+
+    .cast__person:hover .cast__name {
+        text-decoration: underline;
+    }
+
+    .cast__character {
+        color: var(--color-muted);
     }
 </style>

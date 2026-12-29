@@ -1,19 +1,17 @@
 <script setup lang="ts">
+    import displayFont from '@fontsource-variable/big-shoulders/files/big-shoulders-latin-wght-normal.woff2?url';
+    import textFont from '@fontsource-variable/source-sans-3/files/source-sans-3-latin-wght-normal.woff2?url';
+
     useHead({
         titleTemplate: (titleChunk?: string | null) => {
             return titleChunk ? `${titleChunk} - watchreel` : 'watchreel';
-        }
-    });
-
-    const moviesStore = useMoviesStore();
-
-    await useAsyncData('genres-and-popular', async () => {
-        await Promise.all([moviesStore.fetchGenres(), moviesStore.fetchPopularMovies()]);
-        return true;
+        },
+        link: [displayFont, textFont].map(href => ({ rel: 'preload', as: 'font', type: 'font/woff2', href, crossorigin: '' })),
     });
 </script>
 
 <template>
+    <NuxtLoadingIndicator color="#fbd1a2" :height="3" />
     <Header/>
     <main class="container">
         <NuxtPage/>

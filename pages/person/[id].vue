@@ -18,6 +18,8 @@
         throw createError({ statusCode: error.value.statusCode === 404 ? 404 : 502, fatal: true });
     }
 
+    useEdgeCache();
+
     const description = computed(() => person.value.biography?.slice(0, 200) || `Movies with ${person.value.name}`);
     const image = computed(() => person.value.profile_path ? imageUrl('profile', 'l', person.value.profile_path) : undefined);
 
@@ -33,9 +35,9 @@
 <template>
     <div>
         <header class="person">
-            <img v-if="image" :src="image" alt="" width="180">
+            <img v-if="image" :src="image" alt="" width="421" height="632">
             <div>
-                <h1>{{ person.name }}</h1>
+                <h1 class="page-title">{{ person.name }}</h1>
                 <p v-if="person.biography" class="person__biography">{{ person.biography }}</p>
             </div>
         </header>
@@ -45,31 +47,38 @@
 
 <style scoped>
     .person {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 2rem;
-        margin-top: 3rem;
+        display: grid;
+        gap: 2.4rem;
+        padding: 2.4rem 0 1rem;
     }
 
-    .person > div {
-        flex: 1 1 30rem;
+    .person img {
+        width: 16rem;
+        height: auto;
+        border-radius: 6px;
     }
 
-    img {
-        align-self: flex-start;
-        border-radius: 5px;
-    }
-
-    h1 {
-        margin-bottom: 1rem;
-        font-size: 3rem;
+    .page-title {
+        margin: 0 0 1.6rem;
     }
 
     .person__biography {
-        max-width: 70ch;
-        max-height: 24rem;
+        max-width: 68ch;
+        max-height: 26rem;
         overflow-y: auto;
+        font-size: 1.8rem;
         line-height: 1.5;
         white-space: pre-line;
+        scrollbar-width: thin;
+    }
+
+    @media all and (min-width: 40em) {
+        .person:has(img) {
+            grid-template-columns: 24rem minmax(0, 1fr);
+        }
+
+        .person img {
+            width: 100%;
+        }
     }
 </style>

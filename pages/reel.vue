@@ -47,7 +47,7 @@
 
 <template>
     <div class="reel">
-        <h1 class="section-title">My Reel</h1>
+        <h1 class="page-title">My Reel</h1>
         <div class="controls">
             <div class="chips">
                 <button type="button" class="chip" :aria-pressed="tab === 'reel'" @click="selectTab('reel')">To watch ({{ moviesStore.reel.length }})</button>
@@ -69,14 +69,15 @@
         </div>
 
         <ErrorMessage v-if="failed && !loading" :message="`We couldn't load ${failed} of your movies.`" @retry="load" />
-        <p v-if="!ids.length" class="notice">
+        <div v-if="!ids.length" class="notice"><p>
             {{ tab === 'reel'
-                ? 'There are no movies on your reel. You can keep track of the movies you want to watch by using the + button at the top of any movie page.'
+                ? 'There are no movies on your reel. You can keep track of the movies you want to watch with the "Add to my reel" button on any movie.'
                 : 'Movies you mark as seen will show here, with your ratings.' }}
         </p>
+            <NuxtLink v-if="tab === 'reel'" class="button" to="/">Find some movies</NuxtLink>
+        </div>
         <p v-else-if="loading && !movies.length">Loading your movies…</p>
-        <CardList v-else-if="movies.length" :movies="movies" :title="tab === 'reel' ? 'To watch' : 'Seen'" v-slot="{ movie }">
-            <p v-if="movie.runtime" class="facts">{{ formatRuntime(movie.runtime) }}</p>
+        <CardList v-else-if="movies.length" :movies="movies" v-slot="{ movie }">
             <MovieActions :movie="movie" show-reel />
         </CardList>
         <p v-else-if="onlyMine" class="notice">None of these are on your services right now.</p>
@@ -86,10 +87,6 @@
 </template>
 
 <style scoped>
-    .reel {
-        padding-top: 2rem;
-    }
-
     .controls {
         display: flex;
         flex-wrap: wrap;
@@ -97,11 +94,7 @@
         gap: 1rem 2rem;
     }
 
-    .facts {
-        margin-bottom: 1rem;
-    }
-
     .hint {
-        color: var(--color-light-grey);
+        color: var(--color-muted);
     }
 </style>

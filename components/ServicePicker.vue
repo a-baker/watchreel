@@ -33,9 +33,8 @@
 </script>
 
 <template>
-    <fieldset class="group">
-        <legend>My services</legend>
-        <label class="country">
+    <div class="services">
+        <label class="services__country">
             Country
             <select v-model="viewerStore.region" class="field">
                 <option v-if="!regions.some(({ iso_3166_1 }) => iso_3166_1 === viewerStore.region)" :value="viewerStore.region">{{ regionName(viewerStore.region) }}</option>
@@ -43,22 +42,26 @@
             </select>
         </label>
         <ErrorMessage v-if="failed" message="We couldn't load the list of services." @retry="load" />
-        <div class="chips">
+        <div class="chips" role="group" aria-label="My services">
             <button v-for="provider in shown" :key="provider.provider_id" type="button" class="chip" :aria-pressed="viewerStore.services.includes(provider.provider_id)" @click="viewerStore.toggleService(provider.provider_id)">
                 <img :src="imageUrl('logo', 's', provider.logo_path)" alt="" width="24" height="24" loading="lazy">
                 {{ provider.provider_name }}
             </button>
             <button v-if="!showAll && shown.length < providers.length" type="button" class="chip" @click="showAll = true">Show all {{ providers.length }}</button>
         </div>
-    </fieldset>
+    </div>
 </template>
 
 <style scoped>
-    .country {
+    .services__country {
         display: flex;
         align-items: center;
         gap: 1rem;
-        margin-bottom: 1.2rem;
+        margin-bottom: 1.6rem;
+    }
+
+    .chip {
+        padding-left: 1rem;
     }
 
     img {

@@ -7,7 +7,7 @@
 <template>
     <footer class="footer">
         <div class="container">
-            <h2>Credits</h2>
+            <h2 class="footer__title">Credits</h2>
             <p class="footer__credit">
                 <a href="https://www.themoviedb.org" target="_blank" rel="noopener"><img src="~/assets/images/tmdb.svg" alt="The Movie Database" width="48" height="48"></a>
                 <span>This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability comes from <a href="https://www.justwatch.com" target="_blank" rel="noopener">JustWatch</a>.</span>
@@ -33,7 +33,12 @@
         margin-top: 3rem;
         padding: 3rem 0;
         border-top: 1px solid var(--color-dark-grey);
-        color: var(--color-light-grey);
+        color: var(--color-muted);
+    }
+
+    .footer__title {
+        font-size: 1.6rem;
+        font-weight: 600;
     }
 
     .footer__credit {
@@ -66,7 +71,7 @@
         z-index: 20;
         max-width: 42rem;
         padding: 2rem;
-        border-radius: 5px;
+        border-radius: 6px;
         border: 1px solid var(--color-light-grey);
         background-color: var(--color-dark-grey);
     }
