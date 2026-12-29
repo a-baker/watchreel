@@ -7,12 +7,16 @@ const ALLOWED_PATHS = [
     /^watch\/providers\/(movie|regions)$/,
 ];
 
+// The only parameters the site sends. Others are dropped, so they can't get past the cache.
+const ALLOWED_PARAMS = ['append_to_response', 'query', 'watch_region'];
+
 export default defineEventHandler(async (event) => {
     const path = getRouterParam(event, 'path') || '';
     if (!ALLOWED_PATHS.some(allowed => allowed.test(path))) {
         throw createError({ statusCode: 404, statusMessage: 'Not found' });
     }
 
+    const query = Object.fromEntries(Object.entries(getQuery(event)).filter(([name]) => ALLOWED_PARAMS.includes(name)));
     const config = useRuntimeConfig(event);
     // The last two are the names earlier versions of the site used
     const token = config.tmdbToken || process.env.NUXT_PUBLIC_API_TOKEN || process.env.VUE_APP_TMDB_API_TOKEN;
@@ -20,11 +24,13 @@ export default defineEventHandler(async (event) => {
 
     try {
         const data = await $fetch(`${config.tmdbBase}/${path}`, {
-            query: getQuery(event),
+            query,
             headers: { Authorization: `Bearer ${token}` },
             timeout: 8000,
         });
-        setHeader(event, 'Cache-Control', 'public, max-age=300, s-maxage=3600');
+        setHeader(event, 'Cache-Control', 'public, max-age=300');
+        setHeader(event, 'Netlify-CDN-Cache-Control', 'public, durable, s-maxage=3600, stale-while-revalidate=86400');
+        setHeader(event, 'Netlify-Vary', `query=${ALLOWED_PARAMS.join('|')}`);
         return data;
     }
     catch (err: any) {

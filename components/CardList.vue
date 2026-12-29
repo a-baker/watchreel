@@ -11,6 +11,8 @@
         title: String,
         // Makes the first movie bigger
         feature: Boolean,
+        // For lists on pages that crawlers could follow from movie to movie forever
+        nofollow: Boolean,
         // How many cards are likely to be on screen straight away
         eager: {
             type: Number,
@@ -23,7 +25,7 @@
     <section class="card-list">
         <component :is="headingLevel" v-if="title" class="section-title">{{ title }}</component>
         <div class="card-list__grid">
-            <Card v-for="(movie, index) in movies" :key="movie.id" :movie="movie" :feature="feature && index === 0" :eager="index < eager" :heading-level="title && headingLevel !== 'h1' ? 'h3' : 'h2'">
+            <Card v-for="(movie, index) in movies" :key="movie.id" :movie="movie" :feature="feature && index === 0" :eager="index < eager" :nofollow="nofollow" :heading-level="title && headingLevel !== 'h1' ? 'h3' : 'h2'">
                 <template v-if="$slots.default" #default><slot :movie="movie" /></template>
             </Card>
         </div>

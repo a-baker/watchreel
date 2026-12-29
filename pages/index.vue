@@ -6,7 +6,7 @@
         if (!moviesStore.popularIds.length) await moviesStore.fetchPopularMovies();
         return true;
     }, { lazy: import.meta.client });
-    if (!moviesStore.popularFailed) useEdgeCache();
+    if (!moviesStore.popularFailed) useEdgeCache(3600);
 
     // 18 fills the grid next to the bigger first card
     const popular = computed(() => moviesStore.getPopularMovies.slice(0, 18));

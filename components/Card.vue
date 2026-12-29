@@ -5,6 +5,8 @@
         // For cards that are on screen straight away
         eager?: boolean,
         headingLevel?: string,
+        // Asks search engines not to follow the link
+        nofollow?: boolean,
     }>();
 
     const year = computed(() => props.movie.release_date?.split('-')[0]);
@@ -21,7 +23,7 @@
             <img v-if="movie.backdrop_path" :src="imageUrl('backdrop', 'm', movie.backdrop_path)" :srcset="imageSrcset('backdrop', movie.backdrop_path)" :sizes="sizes" alt="" width="780" height="439" :loading="eager ? 'eager' : 'lazy'" :fetchpriority="feature ? 'high' : undefined" decoding="async">
             <div class="card__heading">
                 <component :is="headingLevel || 'h3'" class="card__title">
-                    <NuxtLink class="card__link" :to="'/movie/' + movie.id">{{ movie.title }}</NuxtLink>
+                    <NuxtLink class="card__link" :to="'/movie/' + movie.id" :rel="nofollow ? 'nofollow' : undefined">{{ movie.title }}</NuxtLink>
                 </component>
                 <p class="card__facts">
                     <span v-if="genre" class="card__genre">{{ genre }}</span>

@@ -9,7 +9,7 @@
             <li v-for="person in cast" :key="person.cast_id" class="cast__person">
                 <img v-if="person.profile_path" :src="imageUrl('profile', 'm', person.profile_path)" alt="" width="185" height="278" loading="lazy" decoding="async">
                 <span v-else class="cast__blank" aria-hidden="true">{{ person.name[0] }}</span>
-                <NuxtLink class="cast__name" :to="'/person/' + person.id">{{ person.name }}</NuxtLink>
+                <NuxtLink class="cast__name" :to="'/person/' + person.id" rel="nofollow">{{ person.name }}</NuxtLink>
                 <span class="cast__character">{{ person.character }}</span>
             </li>
         </ul>
