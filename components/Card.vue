@@ -78,12 +78,14 @@
     /* the art fades into the card, so the two read as one piece */
     .card__art::after {
         content: '';
+        /* above the image, which gets its own layer while it zooms */
+        z-index: 1;
         margin: 24% 0 -1px;
         background: linear-gradient(transparent, rgba(28, 31, 34, 0.75) 60%, var(--color-dark-grey));
     }
 
     .card__heading {
-        z-index: 1;
+        z-index: 2;
         align-self: end;
         padding: 1.4rem 1.6rem;
     }
