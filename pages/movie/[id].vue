@@ -73,7 +73,7 @@
         </div>
 
         <CastList v-if="movie.cast?.length" :cast="movie.cast" />
-        <CardList v-if="movie.similar?.length" class="similar" :movies="movie.similar" :title="'More like ' + movie.title" />
+        <CardList v-if="movie.similar?.length" nofollow class="similar" :movies="movie.similar" :title="'More like ' + movie.title" />
     </div>
 </template>
 

@@ -41,7 +41,7 @@
                 <p v-if="person.biography" class="person__biography">{{ person.biography }}</p>
             </div>
         </header>
-        <CardList v-if="person.movies.length" :movies="person.movies" title="Known for" />
+        <CardList v-if="person.movies.length" :movies="person.movies" title="Known for" nofollow />
     </div>
 </template>
 
