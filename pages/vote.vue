@@ -105,7 +105,7 @@
     }
 
     .option--chosen {
-        outline: 3px solid var(--ink);
+        outline: 3px solid var(--color-brand);
         outline-offset: 3px;
         border-radius: 6px;
     }
@@ -119,7 +119,7 @@
     }
 
     strong {
-        color: var(--ink);
+        color: var(--color-brand);
     }
 
     .send {

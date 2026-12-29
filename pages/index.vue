@@ -21,9 +21,8 @@
 <template>
     <div>
         <section class="tonight">
-            <h1 class="page-title">What are we watching tonight?</h1>
-            <p>Pick a mood and get three movies from the services you have.</p>
-            <MoodTiles />
+            <h1>What are we watching tonight?</h1>
+            <NuxtLink class="button" to="/tonight">Pick three for me</NuxtLink>
         </section>
         <ErrorMessage v-if="moviesStore.popularFailed" @retry="moviesStore.fetchPopularMovies" />
         <CardList v-else :movies="popular" title="Popular right now" feature :eager="3" />
@@ -32,15 +31,18 @@
 
 <style scoped>
     .tonight {
-        padding-bottom: 1.6rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.4rem 2.4rem;
+        padding-top: 2rem;
     }
 
-    .page-title {
-        margin-bottom: 1.4rem;
-    }
-
-    p {
-        margin-bottom: 2rem;
-        font-size: 1.9rem;
+    h1 {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: clamp(3.6rem, 5vw, 4.8rem);
+        line-height: 1;
     }
 </style>

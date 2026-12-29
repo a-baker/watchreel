@@ -8,7 +8,7 @@
 
     useHead({ title: 'Tonight' });
 
-    // The home page links here with a mood
+    // The mood is kept in the address
     if (MOODS.some(({ id }) => id === route.query.mood)) tonight.mood = String(route.query.mood);
     if (!moviesStore.reel.length) tonight.source = 'all';
     tonight.refreshIfChanged();
@@ -21,7 +21,7 @@
         timer = setTimeout(tonight.refresh, 250);
         track('tonight_filter', { mood: tonight.mood, source: tonight.source });
     });
-    // Keeps the mood in the address, so going back or reloading returns to it
+    // So that going back or reloading returns to it
     watch(() => tonight.mood, mood => router.replace({ query: { mood } }));
     onBeforeUnmount(() => clearTimeout(timer));
 
@@ -76,7 +76,7 @@
 
         <div class="filters">
             <div class="moods" role="group" aria-label="Mood">
-                <button v-for="option in MOODS" :key="option.id" type="button" class="chip" :style="{ '--ink': inkFor(option.genres[0]) }" :aria-pressed="tonight.mood === option.id" @click="tonight.mood = option.id">{{ option.label }}</button>
+                <button v-for="option in MOODS" :key="option.id" type="button" class="chip" :aria-pressed="tonight.mood === option.id" @click="tonight.mood = option.id">{{ option.label }}</button>
             </div>
             <div class="chips">
                 <button type="button" class="chip" :aria-expanded="servicesOpen" aria-controls="services" @click="servicesOpen = !servicesOpen">{{ servicesLabel }} <span aria-hidden="true">{{ servicesOpen ? '▴' : '▾' }}</span></button>
@@ -207,7 +207,7 @@
     }
 
     .pick__actions .chip[aria-pressed='true'] {
-        background-color: var(--ink);
+        background-color: var(--color-brand);
     }
 
     /* stays in reach while scrolling the picks */

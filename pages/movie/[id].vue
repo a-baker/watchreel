@@ -38,21 +38,20 @@
 </script>
 
 <template>
-    <div :style="{ '--ink': movieInk(movie) }">
+    <div>
         <header class="hero">
             <img v-if="movie.backdrop_path" class="hero__art" :src="image" :srcset="imageSrcset('backdrop', movie.backdrop_path)" sizes="100vw" alt="" width="1280" height="720" fetchpriority="high">
             <div class="hero__content">
                 <h1 class="hero__title">{{ movie.title }}</h1>
                 <p v-if="movie.tagline" class="hero__tagline">{{ movie.tagline }}</p>
+                <p class="facts">
+                    <span v-for="genre in genreNames(movie).slice(0, 3)" :key="genre" class="facts__genre">{{ genre }}</span>
+                    <span v-if="year">{{ year }}</span>
+                    <span v-if="movie.runtime">{{ formatRuntime(movie.runtime) }}</span>
+                    <span v-if="stars"><span aria-hidden="true">★ {{ stars }}</span><span class="visually-hidden">Rated {{ stars }} out of 5</span></span>
+                </p>
             </div>
         </header>
-
-        <p class="stub">
-            <span v-for="genre in genreNames(movie).slice(0, 3)" :key="genre">{{ genre }}</span>
-            <span v-if="year">{{ year }}</span>
-            <span v-if="movie.runtime">{{ formatRuntime(movie.runtime) }}</span>
-            <span v-if="stars"><span aria-hidden="true">★ {{ stars }}</span><span class="visually-hidden">Rated {{ stars }} out of 5</span></span>
-        </p>
 
         <div class="details">
             <div>
@@ -86,7 +85,7 @@
         min-height: clamp(24rem, 52vw, 62vh);
         margin: 0 calc(50% - 50vw);
         overflow: hidden;
-        background: linear-gradient(160deg, color-mix(in srgb, var(--ink) 55%, #000), var(--color-black));
+        background-color: var(--color-dark-grey);
     }
 
     .hero__art {
@@ -111,7 +110,7 @@
         width: 100%;
         max-width: 128.2rem;
         margin: 0 auto;
-        padding: 8rem 1.6rem 2rem;
+        padding: 8rem 1.6rem 1.6rem;
     }
 
     .hero__title {
@@ -129,29 +128,23 @@
         font-size: 2rem;
     }
 
-    /* the same ticket stub as on the cards */
-    .stub {
-        --hole: transparent 7.5px, #000 8px;
-
+    .facts {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.2rem 2rem;
-        padding: 1rem 2rem;
-        border-radius: 6px;
-        background-color: var(--ink);
-        color: var(--color-black);
+        gap: 0.2rem 1.8rem;
+        margin-top: 1rem;
         font-size: 1.8rem;
+    }
+
+    .facts__genre {
+        color: var(--color-brand);
         font-weight: 600;
-        -webkit-mask-image: radial-gradient(circle at 0 50%, var(--hole)), radial-gradient(circle at 100% 50%, var(--hole));
-        mask-image: radial-gradient(circle at 0 50%, var(--hole)), radial-gradient(circle at 100% 50%, var(--hole));
-        -webkit-mask-composite: source-in;
-        mask-composite: intersect;
     }
 
     .details {
         display: grid;
         gap: 3.2rem;
-        padding: 2.4rem 0 1rem;
+        padding: 0.8rem 0 1rem;
     }
 
     .overview {
