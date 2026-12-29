@@ -159,6 +159,32 @@ a {
     color: var(--color-white);
 }
 
+/* Dropdowns, and buttons that open a panel and sit next to them */
+.dropdown {
+    appearance: none;
+    max-width: 100%;
+    min-height: 4.4rem;
+    padding: 0.6rem 4rem 0.6rem 1.4rem;
+    border: 2px solid #4a4f55;
+    border-radius: 6px;
+    background: var(--color-black) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23f3efec' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 1.4rem center / 1.2rem 0.8rem;
+    color: var(--color-white);
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: left;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+.dropdown:hover {
+    border-color: var(--color-brand);
+}
+
+.dropdown[aria-expanded='true'] {
+    border-color: var(--color-brand);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23f3efec' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 6.5l5-5 5 5'/%3E%3C/svg%3E");
+}
+
 .notice {
     display: grid;
     justify-items: start;

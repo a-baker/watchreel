@@ -79,11 +79,11 @@
                 <button v-for="option in MOODS" :key="option.id" type="button" class="chip" :aria-pressed="tonight.mood === option.id" @click="tonight.mood = option.id">{{ option.label }}</button>
             </div>
             <div class="chips">
-                <button type="button" class="chip" :aria-expanded="servicesOpen" aria-controls="services" @click="servicesOpen = !servicesOpen">{{ servicesLabel }} <span aria-hidden="true">{{ servicesOpen ? '▴' : '▾' }}</span></button>
-                <select v-model="tonight.maxRuntime" class="field" aria-label="Length">
+                <button type="button" class="dropdown" :aria-expanded="servicesOpen" aria-controls="services" @click="servicesOpen = !servicesOpen">{{ servicesLabel }}</button>
+                <select v-model="tonight.maxRuntime" class="dropdown" aria-label="Length">
                     <option v-for="option in RUNTIMES" :key="option.minutes" :value="option.minutes">{{ option.label }}</option>
                 </select>
-                <select v-if="moviesStore.reel.length" v-model="tonight.source" class="field" aria-label="Choose from">
+                <select v-if="moviesStore.reel.length" v-model="tonight.source" class="dropdown" aria-label="Choose from">
                     <option value="all">From everything</option>
                     <option value="reel">From my reel</option>
                 </select>
@@ -147,10 +147,6 @@
 
     .moods .chip {
         flex: none;
-    }
-
-    .field {
-        font-weight: 600;
     }
 
     .services-panel {

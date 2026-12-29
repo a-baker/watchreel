@@ -54,8 +54,8 @@
                 <button type="button" class="chip" :aria-pressed="tab === 'seen'" @click="selectTab('seen')">Seen ({{ seenIds.length }})</button>
             </div>
             <template v-if="ids.length">
-                <label>Sort by
-                    <select v-model="sort" class="field">
+                <label class="sort">Sort by
+                    <select v-model="sort" class="dropdown">
                         <option value="added">Newest first</option>
                         <option v-if="tab === 'seen'" value="mine">My rating</option>
                         <option value="title">Title</option>
@@ -92,6 +92,12 @@
         flex-wrap: wrap;
         align-items: center;
         gap: 1rem 2rem;
+    }
+
+    .sort {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
     }
 
     .hint {

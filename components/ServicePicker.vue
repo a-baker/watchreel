@@ -40,7 +40,7 @@
     <div class="services">
         <label class="services__country">
             Country
-            <select v-model="viewerStore.region" class="field">
+            <select v-model="viewerStore.region" class="dropdown">
                 <option v-if="!regions.some(({ iso_3166_1 }) => iso_3166_1 === viewerStore.region)" :value="viewerStore.region">{{ regionName(viewerStore.region) }}</option>
                 <option v-for="region in regions" :key="region.iso_3166_1" :value="region.iso_3166_1">{{ region.english_name }}</option>
             </select>
