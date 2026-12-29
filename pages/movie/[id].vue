@@ -1,39 +1,58 @@
 <script setup lang="ts">
-    const moviesStore = useMoviesStore();
-
-    const route = useRoute();
-    const id = route.params.id;
-
-    await useAsyncData('movie', () => moviesStore.fetchMovieDetails(id))
-    moviesStore.setActiveMovie(id);
-
-    const movie = moviesStore.getActiveMovie;
-
-    const onReel = computed(() => {
-        return movie && moviesStore.reel.includes(movie.id);
+    definePageMeta({
+        validate: route => /^\d+$/.test(String(route.params.id)),
     });
 
-    const toggleOnReel = () => {
-        moviesStore.toggleOnReel(movie.id);
+    const moviesStore = useMoviesStore();
+    const route = useRoute();
+    const id = String(route.params.id);
+
+    const { error } = await useAsyncData(`movie-${id}`, async () => {
+        await moviesStore.fetchMovieDetails(id);
+        return true;
+    });
+    if (error.value) {
+        throw createError({ statusCode: error.value.statusCode === 404 ? 404 : 502, fatal: true });
     }
 
+    const movie = computed(() => moviesStore.getMovie(id));
+    const onReel = computed(() => moviesStore.reel.includes(movie.value.id));
+    const facts = computed(() => [formatRuntime(movie.value.runtime), movie.value.tagline].filter(Boolean).join(' · '));
+
+    const title = computed(() => {
+        const year = movie.value.release_date?.split('-')[0];
+        return year ? `${movie.value.title} (${year})` : movie.value.title;
+    });
+    const image = computed(() => movie.value.backdrop_path ? imageUrl('backdrop', 'l', movie.value.backdrop_path) : undefined);
+
     useSeoMeta({
-        title: computed(() => {
-            let title = movie.title;
-            if (movie.release_date) title += ` (${movie.release_date.split('-')[0]})`;
-            return title;
-        }),
+        title,
+        description: () => movie.value.overview,
+        ogTitle: title,
+        ogDescription: () => movie.value.overview,
+        ogImage: image,
+        ogType: 'video.movie',
+        twitterCard: 'summary_large_image',
     });
 </script>
 
 <template>
     <div class="movie">
-        <Card v-if="movie" :movie="movie" :header="true" />
-        <button type="button" @click="toggleOnReel" :class="{ 'add-button': true, 'add-button--added': onReel }">
-            <span class="visually-hidden">{{ onReel ? 'Remove from' : 'Add to' }} watch list</span>
-        </button>
-        <CastList v-if="movie?.credits?.cast?.length" :cast="movie.credits.cast" />
-        <CardList v-if="movie?.similar?.length" :movies="movie.similar" :title="'Similar to ' + movie.title" />
+        <Card :movie="movie" :header="true">
+            <p v-if="facts" class="facts">{{ facts }}</p>
+            <div class="movie__actions">
+                <a v-if="movie.trailer" class="button" :href="'https://www.youtube.com/watch?v=' + movie.trailer" target="_blank" rel="noopener">Watch trailer</a>
+                <ClientOnly><MovieActions :movie="movie" /></ClientOnly>
+            </div>
+        </Card>
+        <ClientOnly>
+            <button type="button" @click="moviesStore.toggleOnReel(movie.id)" :class="{ 'add-button': true, 'add-button--added': onReel }">
+                <span class="visually-hidden">{{ onReel ? 'Remove from' : 'Add to' }} my reel</span>
+            </button>
+            <WhereToWatch :movie="movie" />
+        </ClientOnly>
+        <CastList v-if="movie.cast?.length" :cast="movie.cast" />
+        <CardList v-if="movie.similar?.length" :movies="movie.similar" :title="'Similar to ' + movie.title" />
     </div>
 </template>
 
@@ -41,6 +60,17 @@
     .movie {
         margin-top: 3rem;
         position: relative;
+    }
+
+    .facts {
+        margin-bottom: 1.5rem;
+    }
+
+    .movie__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.8rem;
     }
 
     .add-button {
@@ -57,7 +87,6 @@
     }
 
     .add-button:hover, .add-button:focus {
-        outline: none;
         background-color: rgba(0, 0, 0, 0.6);
     }
 

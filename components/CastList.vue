@@ -14,7 +14,7 @@
         <ul>
             <li v-for="person in cast.slice(0, 10)" :key="person.cast_id">
                 <img :src="imageUrl('profile', 'm', person.profile_path)" :alt="'Photo of ' + person.name">
-                <span class="actor">{{ person.name }}</span>
+                <NuxtLink class="actor transparent-link" :to="'/person/' + person.id">{{ person.name }}</NuxtLink>
                 <span class="character">{{ person.character }}</span>
             </li>
         </ul>

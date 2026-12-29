@@ -12,7 +12,9 @@
 <template>
     <section class="card-list">
         <component :is="headingLevel" class="card-list__title">{{ title }}</component>
-        <Card v-for="movie in movies" :movie="movie" :key="movie.id" />
+        <Card v-for="movie in movies" :movie="movie" :key="movie.id">
+            <template v-if="$slots.default" #default><slot :movie="movie" /></template>
+        </Card>
     </section>
 </template>
 

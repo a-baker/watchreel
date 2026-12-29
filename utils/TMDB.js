@@ -1,28 +1,24 @@
-const get = async (path = '', options = {}) => {
-    const runTimeConfig = useRuntimeConfig();
-    const API_BASE = runTimeConfig.public.apiBase;
-    const defaultOptions = {
-        headers: {
-            Authorization: `Bearer ${runTimeConfig.public.apiToken}`,
-        },
-    };
-
-    const settings = { ...defaultOptions, ...options };
-    const response = await $fetch(API_BASE + path, settings);
-    return response;
-};
+const get = (path, query = {}, options = {}) => $fetch(`/api/tmdb${path}`, { query, ...options });
 
 export const search = (type, searchTerm = '', options = {}) => {
-    return get(`/search/${encodeURIComponent(type)}?query=${encodeURIComponent(searchTerm)}`, options);
-}
+    return get(`/search/${encodeURIComponent(type)}`, { query: searchTerm }, options);
+};
 
 export const getGenres = () => get('/genre/movie/list');
 
-export const getMovie = (id, append = []) => get(`/movie/${id}?append_to_response=${append.join(',')}`);
+export const getMovie = (id, append = []) => get(`/movie/${id}`, { append_to_response: append.join(',') });
 
-export const getPopular = (type, options = {}) => get(`/${encodeURIComponent(type)}/popular`, options);
+export const getPopular = type => get(`/${encodeURIComponent(type)}/popular`);
 
-const BASE_IMAGE_URL = 'https://image.tmdb.org/t/p/';
+export const getPerson = id => get(`/person/${id}`, { append_to_response: 'movie_credits' });
+
+export const discoverMovies = query => get('/discover/movie', query);
+
+export const getWatchProviders = region => get('/watch/providers/movie', { watch_region: region });
+
+export const getWatchRegions = () => get('/watch/providers/regions');
+
+const BASE_IMAGE_URL = 'https://image.tmdb.org/t/p';
 
 const sizes = {
     backdrop: ['w300', 'w780', 'w1280' ],

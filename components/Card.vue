@@ -8,7 +8,7 @@
             return props.movie.genres;
         }
 
-        return props.movie.genre_ids.map(id => moviesStore.getGenre(id));
+        return (props.movie.genre_ids || []).map((id: number) => moviesStore.getGenre(id)).filter(Boolean);
     });
 
     const stars = computed(() => {
@@ -19,7 +19,7 @@
 
 <template>
     <article :class="{ card: true, 'card--link': !header, 'card--header': !!header }">
-        <img class="card__image" :src="imageUrl('backdrop', header ? 'l' : 'm', movie.backdrop_path)" :alt="'Backdrop image for movie ' + movie.title">
+        <img class="card__image" :src="imageUrl('backdrop', header ? 'l' : 'm', movie.backdrop_path)" alt="">
         <div class="card__content">
             <component :is="header ? 'h1' : 'h3'" class="card__title">
                 <NuxtLink class="block-link transparent-link" :to="'/movie/' + movie.id" v-if="!header">
@@ -28,13 +28,14 @@
                 <template v-else>
                     {{ movie.title }} <span v-if="movie.release_date" class="year">({{ movie.release_date.split('-')[0] }})</span>
                 </template>
-                <span v-if="movie.popular && header" class="card__popular">🔥</span>
-                <span v-if="header" class="stars" :style="`--rating: ${stars};`" :aria-label="`Rating of this movie is ${stars} out of 5.`"></span>
+                <span v-if="header && moviesStore.popularIds.includes(movie.id)" class="card__popular">🔥</span>
+                <span v-if="header && movie.vote_average" role="img" class="stars" :style="`--rating: ${stars};`" :aria-label="`Rating of this movie is ${stars} out of 5.`"></span>
             </component>
             <p class="card__copy">{{ movie.overview }}</p>
             <ul class="tags">
                 <li v-for="genre in genres" :key="genre.id" class="tag">{{ genre.name }}</li>
             </ul>
+            <div v-if="$slots.default" class="card__extra"><slot /></div>
         </div>
     </article>
 </template>
@@ -52,7 +53,7 @@
 
     .card--link {
         transition: 0.2s ease-in-out;
-        transition-property: box-shadow transform;
+        transition-property: box-shadow, transform;
 
         --box-shadow-offset: 0;
         box-shadow: 0 0 0 var(--box-shadow-offset) var(--color-brand);
@@ -73,6 +74,13 @@
      */
     .card__content {
         opacity: 0.9999;
+    }
+
+    /* sits above the full-card link so its buttons can be clicked */
+    .card__extra {
+        position: relative;
+        z-index: 1;
+        margin-top: 1rem;
     }
 
     .card__title {

@@ -6,33 +6,43 @@
         release_date?: string,
     }
 
-    let controller: AbortController, signal: AbortController['signal'];
+    let controller: AbortController | undefined;
 
     const searchTerm = ref('');
     const results = ref<SearchResult[]>([]);
     const open = ref(false);
+    const message = ref('');
+    let timer: ReturnType<typeof setTimeout>;
             
     const updateList = async () => {
         if (controller) controller.abort();
         
-        if (!searchTerm.value) {
+        message.value = '';
+        if (!searchTerm.value.trim()) {
             results.value = [];
             return;
         }
         
         controller = new AbortController();
-        signal = controller.signal;
+        const thisSignal = controller.signal;
         
         try {
-            const response = await search('movie', searchTerm.value, { signal });
+            const response = await search('movie', searchTerm.value.trim(), { signal: thisSignal });
             results.value = response.results;
+            if (!results.value.length) message.value = 'No movies found';
         }
         catch (err) {
-            if (!err.toString().includes('user aborted')) console.error(err);
+            if (thisSignal.aborted) return;
+            results.value = [];
+            message.value = 'Search isn\'t working right now. Try again in a moment.';
         }
     };
 
-    watch(searchTerm, updateList);
+    // Wait for a pause in typing before searching
+    watch(searchTerm, () => {
+        clearTimeout(timer);
+        timer = setTimeout(updateList, 200);
+    });
 </script>
 
 <template>
@@ -41,16 +51,18 @@
         type="search"
         class="search__field"
         placeholder="Search movies..."
+        aria-label="Search movies"
         v-model="searchTerm"
         @input="open = true"
         @focus="open = true"
         />
         <ul v-if="results?.length && open" class="search__list">
             <li v-for="result in results" :key="result.id" class="search__item">
-                <img class="search__poster" :src="imageUrl('poster', 's', result.poster_path)" :alt="'Poster for movie ' + result.title">
-                <p><NuxtLink class="transparent-link block-link search__link" :to="'/movie/' + result.id" @click.native="open = false">{{ result.title }} <span v-if="result.release_date" class="year">({{ result.release_date.split('-')[0] }})</span></NuxtLink></p>
+                <img class="search__poster" :src="imageUrl('poster', 's', result.poster_path)" alt="">
+                <p><NuxtLink class="transparent-link block-link search__link" :to="'/movie/' + result.id" @click="open = false">{{ result.title }} <span v-if="result.release_date" class="year">({{ result.release_date.split('-')[0] }})</span></NuxtLink></p>
             </li>
         </ul>
+        <p v-else-if="message && open" class="search__list" role="status">{{ message }}</p>
     </div>
 </template>
 

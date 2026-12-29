@@ -25,6 +25,7 @@
             <nav class="header__nav">
                 <NuxtLink class="transparent-link name" to="/">watchreel</NuxtLink>
                 <div class="header__nav__sub">
+                    <NuxtLink class="transparent-link" to="/tonight">Tonight</NuxtLink>
                     <NuxtLink class="transparent-link" to="/reel">
                         My Reel
                         <ClientOnly>
@@ -81,6 +82,8 @@
     }
 
     .header__nav__sub {
+        display: flex;
+        gap: 2rem;
         font-size: 1.8rem;
         font-weight: 600;
     }
