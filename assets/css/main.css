@@ -161,6 +161,8 @@ a {
 
 .dropdown {
     appearance: none;
+    /* long options, such as country names, mustn't push the page wider */
+    min-width: 0;
     max-width: 100%;
     min-height: 4.4rem;
     padding: 0.6rem 4rem 0.6rem 1.4rem;
