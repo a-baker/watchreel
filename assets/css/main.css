@@ -120,6 +120,18 @@ a {
     background-color: var(--color-white);
 }
 
+.button--ghost {
+    background-color: transparent;
+    box-shadow: inset 0 0 0 2px var(--color-brand);
+    color: var(--color-brand);
+}
+
+.button--ghost:hover {
+    background-color: transparent;
+    box-shadow: inset 0 0 0 2px var(--color-white);
+    color: var(--color-white);
+}
+
 .button:disabled {
     background-color: #4a4f55;
     color: var(--color-light-grey);

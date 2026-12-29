@@ -22,7 +22,7 @@
             <p>Can we use Google Analytics cookies to see which parts of the site get used?</p>
             <div class="chips">
                 <button type="button" class="button" @click="consent = 'yes'">Yes, that's fine</button>
-                <button type="button" class="button" @click="consent = 'no'">No thanks</button>
+                <button type="button" class="button button--ghost" @click="consent = 'no'">No thanks</button>
             </div>
         </section>
     </ClientOnly>
