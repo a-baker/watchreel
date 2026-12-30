@@ -16,6 +16,9 @@ User-agent: CCBot
 User-agent: Bytespider
 User-agent: Amazonbot
 User-agent: meta-externalagent
+User-agent: meta-webindexer
+User-agent: Claude-SearchBot
+User-agent: Amzn-SearchBot
 User-agent: PerplexityBot
 User-agent: Google-Extended
 User-agent: Applebot-Extended
@@ -34,8 +37,10 @@ User-agent: PetalBot
 User-agent: serpstatbot
 Disallow: /
 
+# Actor pages are left out because crawling them all uses up the monthly function limit
 User-agent: *
 Disallow: /api/
+Disallow: /person/
 Disallow: /list
 Disallow: /reel
 Disallow: /services
