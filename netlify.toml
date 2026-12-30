@@ -4,3 +4,30 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+# Pages built in the visitor's browser all share one static file.
+# Keep these in step with routeRules in nuxt.config.ts.
+[[redirects]]
+  from = "/movie/*"
+  to = "/200.html"
+  status = 200
+
+[[redirects]]
+  from = "/person/*"
+  to = "/200.html"
+  status = 200
+
+[[redirects]]
+  from = "/list"
+  to = "/200.html"
+  status = 200
+
+[[redirects]]
+  from = "/reel"
+  to = "/200.html"
+  status = 200
+
+[[redirects]]
+  from = "/services"
+  to = "/200.html"
+  status = 200

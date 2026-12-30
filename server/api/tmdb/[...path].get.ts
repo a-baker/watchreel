@@ -29,7 +29,9 @@ export default defineEventHandler(async (event) => {
             timeout: 8000,
         });
         setHeader(event, 'Cache-Control', 'public, max-age=300');
-        setHeader(event, 'Netlify-CDN-Cache-Control', 'public, durable, s-maxage=3600, stale-while-revalidate=86400');
+        // Popular movies change through the day. Everything else can be reused for longer.
+        const seconds = path === 'movie/popular' ? 3600 : 86400;
+        setHeader(event, 'Netlify-CDN-Cache-Control', `public, durable, s-maxage=${seconds}, stale-while-revalidate=${7 * 86400}`);
         setHeader(event, 'Netlify-Vary', `query=${ALLOWED_PARAMS.join('|')}`);
         return data;
     }

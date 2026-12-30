@@ -16,8 +16,6 @@
     if (error.value && !moviesStore.getMovie(id)) {
         throw createError({ statusCode: error.value.statusCode === 404 ? 404 : 502, fatal: true });
     }
-    useEdgeCache();
-
     const movie = computed(() => moviesStore.getMovie(id));
     const onReel = computed(() => moviesStore.reel.includes(movie.value.id));
     const year = computed(() => movie.value.release_date?.split('-')[0]);

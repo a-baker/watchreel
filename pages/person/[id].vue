@@ -18,8 +18,6 @@
         throw createError({ statusCode: error.value.statusCode === 404 ? 404 : 502, fatal: true });
     }
 
-    useEdgeCache();
-
     const description = computed(() => person.value.biography?.slice(0, 200) || `Movies with ${person.value.name}`);
     const image = computed(() => person.value.profile_path ? imageUrl('profile', 'l', person.value.profile_path) : undefined);
 

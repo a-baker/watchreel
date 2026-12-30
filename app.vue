@@ -4,7 +4,7 @@
 
     useHead({
         titleTemplate: (titleChunk?: string | null) => {
-            return titleChunk ? `${titleChunk} - watchreel` : 'watchreel';
+            return titleChunk && titleChunk !== 'watchreel' ? `${titleChunk} - watchreel` : 'watchreel';
         },
         // Only in the server's HTML: adding these later would download the fonts twice
         link: (import.meta.server ? [displayFont, textFont] : []).map(href => ({ rel: 'preload', as: 'font', type: 'font/woff2', href, crossorigin: '' })),

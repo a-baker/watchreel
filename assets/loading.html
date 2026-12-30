@@ -1,0 +1,13 @@
+<style>
+    .loading { max-width: 128.2rem; margin: 0 auto; padding: 0 1.6rem; }
+    .loading__bar { display: flex; align-items: center; height: 5.6rem; }
+    .loading__name { display: flex; align-items: center; gap: 0.8rem; color: var(--color-brand); font-family: var(--font-display); font-weight: 800; font-size: 3rem; line-height: 1; text-decoration: none; }
+    .loading__name svg { width: 2.6rem; height: 2.6rem; }
+    .loading__text { margin-top: 12rem; color: var(--color-muted); font-size: 1.8rem; animation: loading 0.2s 0.4s both; }
+    @keyframes loading { from { opacity: 0; } }
+    @media (min-width: 48em) { .loading__bar { height: 7.2rem; } }
+</style>
+<div class="loading">
+    <div class="loading__bar"><a class="loading__name" href="/"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M16 0a16 16 0 1 0 0 32 16 16 0 0 0 0-32Zm0 3.2a4.3 4.3 0 1 1 0 8.6 4.3 4.3 0 0 1 0-8.6Zm8.1 5.9a4.3 4.3 0 1 1 0 8.6 4.3 4.3 0 0 1 0-8.6Zm-3.1 9.5a4.3 4.3 0 1 1 0 8.6 4.3 4.3 0 0 1 0-8.6Zm-10 0a4.3 4.3 0 1 1 0 8.6 4.3 4.3 0 0 1 0-8.6ZM7.900 9.100a4.300 4.300 0 1 1 0 8.600 4.300 4.300 0 0 1 0-8.600Z"/></svg>watchreel</a></div>
+    <p class="loading__text" role="status">Loading…</p>
+</div>
