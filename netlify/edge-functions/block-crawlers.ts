@@ -10,7 +10,7 @@ export const config = {
     path: '/*',
     excludedPath: '/robots.txt',
     header: {
-        'user-agent': '(GPTBot|meta-externalagent|ClaudeBot|CCBot|Bytespider|Amazonbot|PerplexityBot|cohere-ai|Diffbot|ImagesiftBot|Timpibot|omgili|AhrefsBot|SemrushBot|DataForSeoBot|MJ12bot|DotBot|BLEXBot|PetalBot|serpstatbot)',
+        'user-agent': '(GPTBot|meta-externalagent|meta-webindexer|Claude-SearchBot|Amzn-SearchBot|ClaudeBot|CCBot|Bytespider|Amazonbot|PerplexityBot|cohere-ai|Diffbot|ImagesiftBot|Timpibot|omgili|AhrefsBot|SemrushBot|DataForSeoBot|MJ12bot|DotBot|BLEXBot|PetalBot|serpstatbot)',
     },
     // If this ever breaks, let the request through instead of showing an error
     onError: 'bypass',
